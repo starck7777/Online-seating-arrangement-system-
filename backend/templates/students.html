@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Students</h2>
+<form class="form card-like" method="post" action="{% if edit_student %}/students/{{ edit_student.id }}/update{% else %}/students{% endif %}">
+  <h3>{% if edit_student %}Edit Student{% else %}Add Student{% endif %}</h3>
+  <label>Name</label>
+  <input name="name" value="{{ edit_student.name if edit_student else '' }}" required />
+  <label>Reg No</label>
+  <input name="reg_no" value="{{ edit_student.reg_no if edit_student else '' }}" minlength="6" maxlength="12" required />
+  <label>Department</label>
+  <select name="department" required>
+    {% for department in departments %}
+      <option value="{{ department }}" {% if edit_student and edit_student.department == department %}selected{% endif %}>{{ department }}</option>
+    {% endfor %}
+  </select>
+  <div class="button-row">
+    <button type="submit">{% if edit_student %}Update Student{% else %}Add Student{% endif %}</button>
+    {% if edit_student %}
+      <a class="button-link" href="/students">Cancel Edit</a>
+    {% endif %}
+  </div>
+</form>
+
+<section class="filter-panel card-like">
+  <form class="form filter-form" method="get">
+    <label>Search Students</label>
+    <input name="q" value="{{ search_text }}" placeholder="Search by name or register number" />
+    <label>Department</label>
+    <select name="department">
+      <option value="">All Departments</option>
+      {% for department in departments %}
+        <option value="{{ department }}" {% if department_filter == department %}selected{% endif %}>{{ department }}</option>
+      {% endfor %}
+    </select>
+    <div class="button-row">
+      <button type="submit">Apply Filter</button>
+      <a class="button-link" href="/students">Clear Filter</a>
+    </div>
+  </form>
+</section>
+
+<section class="stats-grid compact-stats">
+  {% for row in department_summary %}
+    <article class="stat-card">
+      <span class="stat-label">{{ row.department }}</span>
+      <strong class="stat-value small-stat">{{ row.total_students }}</strong>
+    </article>
+  {% endfor %}
+</section>
+
+{% if students %}
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Reg No</th><th>Department</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td>{{ s.name }}</td>
+          <td>{{ s.reg_no }}</td>
+          <td>{{ s.department }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="button-link small-link" href="/students?edit_id={{ s.id }}">Edit</a>
+              <form method="post" action="/students/{{ s.id }}/delete" onsubmit="return confirm('Delete this student?');">
+                <button type="submit" class="button-secondary">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <section class="card-like">
+    <p>No students found for the current filter.</p>
+  </section>
+{% endif %}
+{% endblock %}

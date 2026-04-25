@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Halls</h2>
+<form class="form card-like" method="post" action="{% if edit_hall %}/halls/{{ edit_hall.hall_id }}/update{% else %}/halls{% endif %}">
+  <h3>{% if edit_hall %}Edit Hall{% else %}Add Hall{% endif %}</h3>
+  <label>Hall Name</label>
+  <input name="hall_name" value="{{ edit_hall.hall_name if edit_hall else '' }}" required />
+  <label>Capacity</label>
+  <input name="capacity" type="number" min="1" value="{{ edit_hall.capacity if edit_hall else '' }}" required />
+  <div class="button-row">
+    <button type="submit">{% if edit_hall %}Update Hall{% else %}Add Hall{% endif %}</button>
+    {% if edit_hall %}
+      <a class="button-link" href="/halls">Cancel Edit</a>
+    {% endif %}
+  </div>
+</form>
+
+<section class="stats-grid compact-stats">
+  <article class="stat-card">
+    <span class="stat-label">Total Halls</span>
+    <strong class="stat-value small-stat">{{ hall_totals.total_halls }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Total Capacity</span>
+    <strong class="stat-value small-stat">{{ hall_totals.total_capacity }}</strong>
+  </article>
+</section>
+
+<section class="filter-panel card-like">
+  <form class="form filter-form" method="get">
+    <label>Search Halls</label>
+    <input name="q" value="{{ search_text }}" placeholder="Search by hall name" />
+    <div class="button-row">
+      <button type="submit">Apply Filter</button>
+      <a class="button-link" href="/halls">Clear Filter</a>
+    </div>
+  </form>
+</section>
+
+{% if halls %}
+  <table>
+    <thead><tr><th>ID</th><th>Hall Name</th><th>Capacity</th><th>Assigned Seats</th><th>Used In Exams</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for h in halls %}
+        <tr>
+          <td>{{ h.hall_id }}</td>
+          <td>{{ h.hall_name }}</td>
+          <td>{{ h.capacity }}</td>
+          <td>{{ h.total_assignments }}</td>
+          <td>{{ h.used_in_exams }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="button-link small-link" href="/halls?edit_id={{ h.hall_id }}">Edit</a>
+              <form method="post" action="/halls/{{ h.hall_id }}/delete" onsubmit="return confirm('Delete this hall?');">
+                <button type="submit" class="button-secondary">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <section class="card-like">
+    <p>No halls found for the current filter.</p>
+  </section>
+{% endif %}
+{% endblock %}

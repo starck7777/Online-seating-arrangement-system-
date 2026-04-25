@@ -1,0 +1,26 @@
+Windows Release Layout
+
+After building, the recommended release folder is:
+
+Exam Seating Desktop App\
+  ExamSeatingDesktopApp.exe
+  exam_seating.ico
+  README.txt
+  Exam Seating Desktop App.lnk
+
+Recommended source
+- dist\ExamSeatingDesktopApp.exe
+- exam_seating.ico
+
+Recommended Desktop shortcut target
+- ExamSeatingDesktopApp.exe
+
+Recommended app name
+- Exam Seating Desktop App
+
+Recommended automation
+- Run `prepare_windows_release.bat`
+- It builds the exe
+- Creates `release\Exam Seating Desktop App`
+- Copies the app into a dedicated Desktop folder
+- Creates a Windows shortcut on the Desktop

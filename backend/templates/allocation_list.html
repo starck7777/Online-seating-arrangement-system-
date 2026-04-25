@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Seat & Hall Assignments</h2>
+<form class="form filter-form" method="get">
+  <label>Filter By Exam</label>
+  <select name="exam_id">
+    <option value="">All Exams</option>
+    {% for exam in exams %}
+      <option value="{{ exam.exam_id }}" {% if selected_exam_id == exam.exam_id|string %}selected{% endif %}>
+        {{ exam.exam_name }} - {{ exam.exam_date }} {{ exam.exam_time }}
+      </option>
+    {% endfor %}
+  </select>
+  <div class="button-row">
+    <button type="submit">Apply Filter</button>
+    <a class="button-link" href="/allocation/list">Clear Filter</a>
+    <a class="button-link" href="/allocation/export{% if selected_exam_id %}?exam_id={{ selected_exam_id }}{% endif %}">Export CSV</a>
+    <a class="button-link" href="/allocation/export/pdf{% if selected_exam_id %}?exam_id={{ selected_exam_id }}{% endif %}">Export PDF</a>
+    {% if selected_exam_id %}
+      <a class="button-link" href="/allocation/print?exam_id={{ selected_exam_id }}" target="_blank" rel="noopener">Print View</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if exam_summary %}
+  <section class="stats-grid compact-stats">
+    <article class="stat-card">
+      <span class="stat-label">Selected Exam</span>
+      <strong class="stat-value small-stat">{{ exam_summary.exam_name }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Assigned Students</span>
+      <strong class="stat-value small-stat">{{ exam_summary.assigned_students }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Used Halls</span>
+      <strong class="stat-value small-stat">{{ exam_summary.used_halls }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Exam Time</span>
+      <strong class="stat-value small-stat">{{ exam_summary.exam_date }} {{ exam_summary.exam_time }}</strong>
+    </article>
+  </section>
+
+  <section class="summary-layout">
+    <section class="card-like">
+      <h3>Hall Utilization</h3>
+      {% if hall_summary %}
+        {% for hall in hall_summary %}
+          <div class="utilization-row">
+            <div class="utilization-head">
+              <span>{{ hall.hall_name }}</span>
+              <span>{{ hall.assigned_students }}/{{ hall.capacity }}</span>
+            </div>
+            <div class="utilization-track">
+              <div class="utilization-fill" style="width: {{ hall.utilization_percent }}%"></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>No hall usage found for this exam yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card-like">
+      <h3>Department Coverage</h3>
+      {% if department_summary %}
+        {% for row in department_summary %}
+          <p><strong>{{ row.department }}</strong>: {{ row.total_students }} student(s)</p>
+        {% endfor %}
+      {% else %}
+        <p>No department coverage is available for this exam yet.</p>
+      {% endif %}
+    </section>
+  </section>
+{% endif %}
+
+{% if allocations %}
+  <table>
+    <thead>
+      <tr><th>Exam</th><th>Date</th><th>Time</th><th>Hall</th><th>Seat No</th><th>Reg No</th><th>Name</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for a in allocations %}
+        <tr>
+          <td>{{ a.exam_name }}</td>
+          <td>{{ a.exam_date }}</td>
+          <td>{{ a.exam_time }}</td>
+          <td>{{ a.hall_name }}</td>
+          <td>{{ a.seat_no }}</td>
+          <td>{{ a.reg_no }}</td>
+          <td>{{ a.name }}</td>
+          <td>
+            <form method="post" action="/allocation/{{ a.alloc_id }}/delete" onsubmit="return confirm('Delete this assignment?');">
+              <input type="hidden" name="exam_id" value="{{ selected_exam_id }}" />
+              <button type="submit" class="button-secondary">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <section class="card-like">
+    <p>No seat and hall assignments found for the selected exam.</p>
+  </section>
+{% endif %}
+{% endblock %}

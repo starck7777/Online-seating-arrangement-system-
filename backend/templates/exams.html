@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Exams</h2>
+<form class="form card-like" method="post" action="{% if edit_exam %}/exams/{{ edit_exam.exam_id }}/update{% else %}/exams{% endif %}">
+  <h3>{% if edit_exam %}Edit Exam{% else %}Add Exam{% endif %}</h3>
+  <label>Exam Name</label>
+  <input name="exam_name" value="{{ edit_exam.exam_name if edit_exam else '' }}" required />
+  <label>Exam Date</label>
+  <input name="exam_date" type="date" value="{{ edit_exam.exam_date if edit_exam else '' }}" required />
+  <label>Exam Time</label>
+  <input name="exam_time" type="time" value="{{ edit_exam.exam_time[:5] if edit_exam and edit_exam.exam_time else '' }}" />
+  <div class="button-row">
+    <button type="submit">{% if edit_exam %}Update Exam{% else %}Add Exam{% endif %}</button>
+    {% if edit_exam %}
+      <a class="button-link" href="/exams">Cancel Edit</a>
+    {% endif %}
+  </div>
+</form>
+
+<section class="stats-grid compact-stats">
+  <article class="stat-card">
+    <span class="stat-label">Upcoming Exams</span>
+    <strong class="stat-value small-stat">{{ upcoming_exams }}</strong>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Shown Exams</span>
+    <strong class="stat-value small-stat">{{ exams|length }}</strong>
+  </article>
+</section>
+
+<section class="filter-panel card-like">
+  <form class="form filter-form" method="get">
+    <label>Search Exams</label>
+    <input name="q" value="{{ search_text }}" placeholder="Search by exam name" />
+    <div class="button-row">
+      <button type="submit">Apply Filter</button>
+      <a class="button-link" href="/exams">Clear Filter</a>
+    </div>
+  </form>
+</section>
+
+{% if exams %}
+  <table>
+    <thead><tr><th>ID</th><th>Exam Name</th><th>Date</th><th>Time</th><th>Assigned Students</th><th>Used Halls</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in exams %}
+        <tr>
+          <td>{{ e.exam_id }}</td>
+          <td>{{ e.exam_name }}</td>
+          <td>{{ e.exam_date }}</td>
+          <td>{{ e.exam_time }}</td>
+          <td>{{ e.assigned_students }}</td>
+          <td>{{ e.used_halls }}</td>
+          <td>
+            <div class="table-actions">
+              <a class="button-link small-link" href="/exams?edit_id={{ e.exam_id }}">Edit</a>
+              <form method="post" action="/exams/{{ e.exam_id }}/delete" onsubmit="return confirm('Delete this exam?');">
+                <button type="submit" class="button-secondary">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <section class="card-like">
+    <p>No exams found for the current filter.</p>
+  </section>
+{% endif %}
+{% endblock %}

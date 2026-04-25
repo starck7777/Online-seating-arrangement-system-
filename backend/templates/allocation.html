@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Auto Assign Seats & Halls</h2>
+<form class="form" method="post">
+  <label>Exam</label>
+  <select name="exam_id" required>
+    {% for e in exams %}
+      <option value="{{ e.exam_id }}">{{ e.exam_name }}</option>
+    {% endfor %}
+  </select>
+  <p>This will assign every student across the listed halls using a department-wise rotation to spread departments more evenly. Existing assignments for the selected exam will be replaced.</p>
+  <div class="button-row">
+    <button type="submit" name="action" value="assign">Auto Assign Seats & Halls</button>
+    <button type="submit" name="action" value="clear" class="button-secondary">Clear This Exam's Assignments</button>
+  </div>
+</form>
+{% endblock %}

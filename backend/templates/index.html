@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+  <section class="hero">
+    <h1>Online Examination Seating & Hall Allocation</h1>
+    <p>Automatically assigns seats and halls to students after importing students, halls, and exams from Excel.</p>
+  </section>
+
+  <section class="status-banner status-{{ stats.capacity_status }}">
+    {% if stats.capacity_status == "missing" %}
+      <strong>No hall capacity available yet.</strong> Add halls before running automatic seat assignment.
+    {% elif stats.capacity_status == "overbooked" %}
+      <strong>Capacity warning:</strong> students exceed hall capacity by {{ (stats.remaining_capacity * -1) }} seat(s).
+    {% elif stats.capacity_status == "tight" %}
+      <strong>Capacity is tight.</strong> Only {{ stats.remaining_capacity }} seat(s) remain after current student count.
+    {% else %}
+      <strong>Capacity looks healthy.</strong> {{ stats.remaining_capacity }} seat(s) are currently available beyond the student count.
+    {% endif %}
+  </section>
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-label">Students</span>
+      <strong class="stat-value">{{ stats.total_students }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Halls</span>
+      <strong class="stat-value">{{ stats.total_halls }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Total Capacity</span>
+      <strong class="stat-value">{{ stats.total_capacity }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Exams</span>
+      <strong class="stat-value">{{ stats.total_exams }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Assignments</span>
+      <strong class="stat-value">{{ stats.total_assignments }}</strong>
+    </article>
+  </section>
+
+  <section class="card-like insight-card">
+    <h2>Planning Insight</h2>
+    {% if stats.next_exam %}
+      <p><strong>Next exam:</strong> {{ stats.next_exam.exam_name }}</p>
+      <p><strong>Date:</strong> {{ stats.next_exam.exam_date }}</p>
+      <p><strong>Time:</strong> {{ stats.next_exam.exam_time }}</p>
+    {% else %}
+      <p>No upcoming exams are scheduled yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="grid">
+    <a class="card" href="/import">Import Excel Data</a>
+    <a class="card" href="/students">Manage Students</a>
+    <a class="card" href="/halls">Manage Halls</a>
+    <a class="card" href="/exams">Manage Exams</a>
+    <a class="card" href="/allocation">Auto Assign Seats & Halls</a>
+    <a class="card" href="/allocation/list">View Seat & Hall Assignments</a>
+  </section>
+{% endblock %}

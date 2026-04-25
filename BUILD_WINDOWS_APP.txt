@@ -1,0 +1,34 @@
+Build Windows Application
+
+This project can be built as a real Windows executable application.
+
+Steps
+1. Open a terminal in this project folder.
+2. Create and activate the virtual environment:
+   - cd backend
+   - python -m venv .venv
+   - .venv\Scripts\activate
+3. Install dependencies:
+   - pip install -r requirements.txt
+4. Move back to the project root:
+   - cd ..
+5. Build the executable:
+   - pyinstaller --clean --noconfirm exam_seating_desktop.spec
+   - Or run `build_windows_app.bat`
+6. Prepare a ready-to-use release folder and Desktop shortcut:
+   - Run `prepare_windows_release.bat`
+
+Output
+- The Windows application exe will be created in:
+  dist\ExamSeatingDesktopApp.exe
+- The prepared release folder will be created in:
+  release\Exam Seating Desktop App
+
+Included assets
+- exam_seating.ico is used as the Windows application icon
+
+Notes
+- This opens as a normal Windows application.
+- It does not require the browser flow.
+- The executable uses the native desktop UI from desktop_app.py.
+- `prepare_windows_release.bat` also creates a Desktop application folder and a Windows shortcut.

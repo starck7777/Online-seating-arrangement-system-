@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <h1>Import Data From Excel</h1>
+  <p>Upload your Excel sheets first. Once students, halls, and exams are loaded, the system automatically assigns seats and halls to students.</p>
+</section>
+
+<section class="import-layout">
+  <form class="form card-like" method="post" enctype="multipart/form-data">
+    <label>Dataset</label>
+    <select name="dataset" required>
+      <option value="">Select data type</option>
+      {% for target in import_targets %}
+        <option value="{{ target }}">{{ target|title }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Excel File</label>
+    <input name="excel_file" type="file" accept=".xlsx,.xlsm" required />
+
+    <button type="submit">Import Excel</button>
+  </form>
+
+  <section class="card-like">
+    <h2>Expected Columns</h2>
+    <p><strong>Students:</strong> <code>name</code>, <code>reg_no</code>, <code>department</code></p>
+    <p><strong>Halls:</strong> <code>hall_name</code>, <code>capacity</code></p>
+    <p><strong>Exams:</strong> <code>exam_name</code>, <code>exam_date</code>, <code>exam_time</code></p>
+    <p><strong>Notes:</strong> only <code>.xlsx</code> or <code>.xlsm</code> files are supported, and the first row must contain column headers.</p>
+    <p><strong>Department values:</strong> CSE, ECE, EEE, MECH, CIVIL, IT.</p>
+    <p><strong>Date formats:</strong> <code>YYYY-MM-DD</code>, <code>DD-MM-YYYY</code>, <code>DD/MM/YYYY</code>, or Excel date cells.</p>
+    <p><strong>Time formats:</strong> <code>HH:MM</code>, <code>HH:MM:SS</code>, <code>10:00 AM</code>, or Excel time cells. Blank exam time defaults to <code>10:00:00</code>.</p>
+    <p><a href="/allocation">Go to Seat & Hall Assignment</a></p>
+  </section>
+</section>
+
+<section class="card-like">
+  <h2>Download Ready Templates</h2>
+  <p>Use these sample Excel templates to enter data in the correct format before uploading.</p>
+  <div class="template-grid">
+    <article class="template-card">
+      <h3>Students Template</h3>
+      <p>Includes sample columns for <code>name</code>, <code>reg_no</code>, and <code>department</code>.</p>
+      <a class="button-link" href="/import/template/students">Download Students Template</a>
+    </article>
+    <article class="template-card">
+      <h3>Halls Template</h3>
+      <p>Includes sample columns for <code>hall_name</code> and <code>capacity</code>.</p>
+      <a class="button-link" href="/import/template/halls">Download Halls Template</a>
+    </article>
+    <article class="template-card">
+      <h3>Exams Template</h3>
+      <p>Includes sample columns for <code>exam_name</code>, <code>exam_date</code>, and <code>exam_time</code>.</p>
+      <a class="button-link" href="/import/template/exams">Download Exams Template</a>
+    </article>
+  </div>
+</section>
+{% endblock %}

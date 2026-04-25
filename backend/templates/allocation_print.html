@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Print Seat Assignments</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="print-page">
+  <main class="print-container">
+    <section class="print-actions no-print">
+      <button type="button" onclick="window.print()">Print This Page</button>
+      <a class="button-link" href="/allocation/list?exam_id={{ exam.exam_id }}">Back To Assignments</a>
+    </section>
+
+    <section class="print-header">
+      <h1>{{ exam.exam_name }}</h1>
+      <p>Date: {{ exam.exam_date }}</p>
+      <p>Time: {{ exam.exam_time }}</p>
+    </section>
+
+    {% if hall_sections %}
+      {% for hall in hall_sections %}
+        <section class="print-hall">
+          <h2>Hall: {{ hall.hall_name }}</h2>
+          <div class="print-summary">
+            <strong>Department Totals:</strong>
+            {% for department, count in hall.department_counts %}
+              <span class="summary-pill">{{ department }}: {{ count }}</span>
+            {% endfor %}
+          </div>
+          <table>
+            <thead>
+              <tr><th>Seat No</th><th>Reg No</th><th>Name</th><th>Department</th></tr>
+            </thead>
+            <tbody>
+              {% for row in hall.rows %}
+                <tr>
+                  <td>{{ row.seat_no }}</td>
+                  <td>{{ row.reg_no }}</td>
+                  <td>{{ row.name }}</td>
+                  <td>{{ row.department }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      {% endfor %}
+    {% else %}
+      <section class="card-like">
+        <p>No seat and hall assignments found for this exam.</p>
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
